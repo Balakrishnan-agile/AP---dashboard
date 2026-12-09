@@ -5,7 +5,7 @@ from app.routers import me
 
 engine = create_engine(os.environ["DATABASE_URL"], pool_pre_ping=True)
 app = FastAPI(title="AP Dashboard API")
-app.include_routers(me.router)
+app.include_router(me.router)
 
 @app.get("/health")
 def health():
