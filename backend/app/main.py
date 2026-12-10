@@ -1,11 +1,13 @@
 import os
 from fastapi import FastAPI, HTTPException
 from sqlalchemy import create_engine, text
-from app.routers import me
+from app.routers import me, bills
+
 
 engine = create_engine(os.environ["DATABASE_URL"], pool_pre_ping=True)
 app = FastAPI(title="AP Dashboard API")
 app.include_router(me.router)
+app.include_router(bills.router)
 
 @app.get("/health")
 def health():
