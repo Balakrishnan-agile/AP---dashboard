@@ -26,7 +26,7 @@ def create_bill(
     db: Session = Depends(get_db),
     user: User = Depends(require_role("AP Executive")),
 ):
-    return service.create_bill(db, data)
+    return service.create_bill(db, data, user.email)
 
 @router.put("/{bill_id}", response_model=BillOut)
 def update_bill(
@@ -38,7 +38,7 @@ def update_bill(
     bill = db.get(Bill, bill_id)
     if bill is None:
         raise HTTPException(status_code=404, detail="Bill not found")
-    return service.update_bill(db, bill, data)
+    return service.update_bill(db, bill, data, user.email)
 
 @router.delete("/{bill_id}", status_code=204)
 def delete_bill(
@@ -49,4 +49,4 @@ def delete_bill(
     bill = db.get(Bill, bill_id)
     if bill is None:
         raise HTTPException(status_code=404, detail="Bill not found")
-    service.delete_bill(db, bill)
+    service.delete_bill(db, bill, user.email)
