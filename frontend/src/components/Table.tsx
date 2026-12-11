@@ -1,0 +1,51 @@
+import type { ReactNode } from "react";
+
+export interface Column<T> {
+  header: string;
+  align?: "left" | "right";
+  render: (row: T) => ReactNode;
+}
+
+interface TableProps<T> {
+  columns: Column<T>[];
+  rows: T[];
+  rowKey: (row: T) => string | number;
+  emptyText?: string;
+}
+
+export default function Table<T>({ columns, rows, rowKey, emptyText = "No records found." }: TableProps<T>) {
+  return (
+    <div className="card table-card">
+      <table>
+        <thead>
+          <tr>
+            {columns.map((col) => (
+              <th key={col.header} className={col.align === "right" ? "right" : ""}>
+                {col.header}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.length === 0 ? (
+            <tr>
+              <td colSpan={columns.length} className="empty">
+                {emptyText}
+              </td>
+            </tr>
+          ) : (
+            rows.map((row) => (
+              <tr key={rowKey(row)}>
+                {columns.map((col) => (
+                  <td key={col.header} className={col.align === "right" ? "right" : ""}>
+                    {col.render(row)}
+                  </td>
+                ))}
+              </tr>
+            ))
+          )}
+        </tbody>
+      </table>
+    </div>
+  );
+}

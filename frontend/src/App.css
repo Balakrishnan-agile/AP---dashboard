@@ -1,0 +1,305 @@
+:root {
+  --bg-top: #9fc7d6;
+  --bg-bottom: #d9ecf3;
+  --side: #2b4a58;
+  --side-text: #d6e6ec;
+  --panel: #f5f9fb;
+  --text: #1f3b47;
+  --text-muted: #5f7a84;
+  --line: #d6e2e8;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  min-height: 100vh;
+  text-align: left;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  color: var(--text);
+  background: linear-gradient(var(--bg-top), var(--bg-bottom)) fixed;
+}
+
+.app {
+  display: flex;
+  min-height: 100vh;
+  padding: 16px;
+}
+
+.sidebar {
+  width: 170px;
+  flex-shrink: 0;
+  background: var(--side);
+  border-radius: 14px 0 0 14px;
+  padding: 22px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.logo {
+  color: #ffffff;
+  font-size: 22px;
+  font-weight: bold;
+  padding: 0 8px;
+}
+
+nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.menu-item {
+  background: none;
+  border: 0;
+  color: var(--side-text);
+  text-align: left;
+  font: inherit;
+  font-size: 13px;
+  padding: 9px 12px;
+  border-radius: 14px;
+  cursor: pointer;
+}
+
+.menu-item:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.menu-item.active {
+  background: #ffffff;
+  color: var(--side);
+  font-weight: bold;
+}
+
+.main {
+  flex: 1;
+  min-width: 0;
+  background: var(--panel);
+  border-radius: 0 14px 14px 0;
+  padding: 18px 22px;
+  overflow: hidden;
+}
+
+.topbar {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  min-height: 44px;
+  margin-bottom: 14px;
+}
+
+.profile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.avatar {
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--side);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.user-select {
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-weight: bold;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.role {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.content h1 {
+  font-size: 22px;
+  margin: 6px 0 12px;
+  color: var(--text);
+}
+
+.placeholder {
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+/* Tables and controls */
+body {
+  font-size: 13px;
+}
+
+.card,
+.table-card {
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 8px 6px;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+th {
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+td.right,
+th.right {
+  text-align: right;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 0;
+}
+
+.search {
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  font-size: 12px;
+  min-width: 220px;
+  background: #ffffff;
+  color: var(--text);
+}
+
+.primary {
+  background: var(--side);
+  color: #ffffff;
+  border: 0;
+  border-radius: 14px;
+  padding: 6px 12px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.link {
+  background: none;
+  border: 0;
+  color: var(--side);
+  font-size: 12px;
+  cursor: pointer;
+  padding: 0 4px;
+}
+
+.link.danger {
+  color: #b3261e;
+}
+
+.pill {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+}
+
+.pill.overdue {
+  background: #fbe4e2;
+  color: #b3261e;
+}
+
+.pill.soon {
+  background: #fbf1dc;
+  color: #8a5a00;
+}
+
+.pill.later {
+  background: #e3f2ea;
+  color: #2b6b4a;
+}
+
+.empty {
+  text-align: center;
+  color: var(--text-muted);
+  padding: 16px;
+}
+
+.error {
+  color: #b3261e;
+  font-size: 13px;
+}
+
+/* Only the table scrolls */
+.app {
+  height: 100vh;
+  overflow: hidden;
+}
+
+.sidebar {
+  height: 100%;
+  overflow-y: auto;
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.content {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.table-card {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+/* Sticky table header */
+thead th {
+  position: sticky;
+  top: 0;
+  background: #ffffff;
+  z-index: 2;
+  box-shadow: inset 0 -1px 0 var(--line);
+}
+
+/* Card grows with its rows, and scrolls only when it reaches the window */
+.table-card {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow: auto;
+}
