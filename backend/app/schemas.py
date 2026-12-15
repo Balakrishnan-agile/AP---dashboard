@@ -83,3 +83,4 @@ class PaymentOut(BaseModel):
     reference_type: str
     transaction_reference: str
     bank_account_id: int
+    payment_status: str

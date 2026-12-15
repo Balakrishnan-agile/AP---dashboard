@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 from app.auth import get_current_user, require_role
@@ -19,9 +19,26 @@ def record_payment(
     bill = db.get(Bill, bill_id)
     return service.record_payment(db, bill, data, user.email)
 
-@router.get("/payments", response_model=list[PaymentOut])
+@router.get("/payments")
 def list_payments(
     db: Session = Depends(get_db),
     user: User = Depends(get_current_user),
 ):
-    return db.execute(select(Payment).order_by(Payment.payment_date.desc(), Payment.id)).scalars().all()
+    rows = db.execute(select(Payment).order_by(Payment.payment_date.desc(), Payment.id)).scalars().all()
+    return [
+        {
+            "id": p.id,
+            "bill_id": p.bill_id,
+            "invoice_number": p.invoice_number,
+            "vendor_name": p.vendor_name,
+            "invoice_date": p.invoice_date,
+            "due_date": p.due_date,
+            "amount": p.amount,
+            "payment_date": p.payment_date,
+            "reference_type": p.reference_type,
+            "transaction_reference": p.transaction_reference,
+            "bank_account_id": p.bank_account_id,
+            "payment_status": "On time" if p.payment_date <= p.due_date else "Late",
+        }
+        for p in rows
+    ]
