@@ -190,6 +190,8 @@ export default function PendingBills() {
       : []),
   ];
 
+  const outstanding = filtered.reduce((sum, b) => sum + Number(b.amount), 0);
+
   return (
     <>
       <div className="toolbar">
@@ -205,6 +207,11 @@ export default function PendingBills() {
       </div>
 
       {error && <p className="error">{error}</p>}
+
+      <p className="count">
+        {filtered.length} bills · outstanding{" "}
+        {outstanding.toLocaleString("en-IN", { minimumFractionDigits: 2 })}
+      </p>
 
       <Table columns={columns} rows={filtered} rowKey={(b) => b.id} />
 

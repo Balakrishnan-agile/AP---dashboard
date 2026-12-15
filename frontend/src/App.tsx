@@ -2,6 +2,7 @@ import { useState } from "react";
 import { AuthProvider, USERS, useAuth } from "./auth";
 import PendingBills from "./pages/PendingBills";
 import BankAccounts from "./pages/BankAccounts";
+import PaidRegister from "./pages/PaidRegister";
 import "./App.css";
 
 const MENU = [
@@ -18,6 +19,7 @@ const MENU = [
 function renderPage(page: string) {
   if (page === "Pending Bills") return <PendingBills />;
   if (page === "Bank Accounts") return <BankAccounts />;
+  if (page === "Paid Register") return <PaidRegister />;
   return <p className="placeholder">This screen is built in a later step.</p>;
 }
 

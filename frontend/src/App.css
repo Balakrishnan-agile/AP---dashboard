@@ -411,3 +411,9 @@ thead th {
 .modal .field label {
   color: var(--text-muted);
 }
+
+.count {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin: 0 0 8px;
+}
