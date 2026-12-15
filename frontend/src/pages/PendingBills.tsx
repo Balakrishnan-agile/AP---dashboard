@@ -13,6 +13,12 @@ export interface Bill {
   amount: string;
 }
 
+export interface BankAccount {
+  id: number;
+  bank_name: string;
+  account_masked: string;
+}
+
 interface FormState {
   invoice_number: string;
   vendor_name: string;
@@ -21,12 +27,26 @@ interface FormState {
   amount: string;
 }
 
+interface PayState {
+  payment_date: string;
+  reference_type: "UTR" | "UPI" | "Cheque";
+  transaction_reference: string;
+  bank_account_id: string;
+}
+
 const EMPTY_FORM: FormState = {
   invoice_number: "",
   vendor_name: "",
   invoice_date: "",
   due_date: "",
   amount: "",
+};
+
+const EMPTY_PAY: PayState = {
+  payment_date: "",
+  reference_type: "UTR",
+  transaction_reference: "",
+  bank_account_id: "",
 };
 
 // Today's date at midnight, read from the computer's clock
@@ -64,6 +84,7 @@ function formatAmount(value: string): string {
 export default function PendingBills() {
   const { user, canWrite } = useAuth();
   const [bills, setBills] = useState<Bill[]>([]);
+  const [banks, setBanks] = useState<BankAccount[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [today, setToday] = useState<Date>(todayAtMidnight);
@@ -74,6 +95,11 @@ export default function PendingBills() {
   const [formError, setFormError] = useState<string | null>(null);
 
   const [toDelete, setToDelete] = useState<Bill | null>(null);
+
+  // Payment form state: the bill being paid, or null when closed
+  const [paying, setPaying] = useState<Bill | null>(null);
+  const [pay, setPay] = useState<PayState>(EMPTY_PAY);
+  const [payError, setPayError] = useState<string | null>(null);
 
   // Check the date every minute, so Days and Status update at midnight
   useEffect(() => {
@@ -94,6 +120,13 @@ export default function PendingBills() {
   }
 
   useEffect(load, [user.email]);
+
+  // Load the bank accounts for the payment form's dropdown
+  useEffect(() => {
+    api<BankAccount[]>("/bank-accounts", user.email)
+      .then(setBanks)
+      .catch(() => setBanks([]));
+  }, [user.email]);
 
   const filtered = bills.filter((b) => {
     const q = search.toLowerCase();
@@ -121,6 +154,12 @@ export default function PendingBills() {
     setEditing(bill);
   }
 
+  function openPay(bill: Bill) {
+    setPay({ ...EMPTY_PAY, bank_account_id: banks[0] ? String(banks[0].id) : "" });
+    setPayError(null);
+    setPaying(bill);
+  }
+
   async function save() {
     if (form.due_date < form.invoice_date) {
       setFormError("Due date cannot be before invoice date.");
@@ -137,6 +176,27 @@ export default function PendingBills() {
       load();
     } catch (e) {
       setFormError((e as Error).message);
+    }
+  }
+
+  async function savePayment() {
+    if (!paying) return;
+    if (!pay.payment_date || !pay.transaction_reference || !pay.bank_account_id) {
+      setPayError("Please fill in the payment date, reference and paying bank.");
+      return;
+    }
+    const body = {
+      payment_date: pay.payment_date,
+      reference_type: pay.reference_type,
+      transaction_reference: pay.transaction_reference.trim(),
+      bank_account_id: Number(pay.bank_account_id),
+    };
+    try {
+      await api(`/bills/${paying.id}/payment`, user.email, { method: "POST", body });
+      setPaying(null);
+      load();
+    } catch (e) {
+      setPayError((e as Error).message);
     }
   }
 
@@ -181,6 +241,7 @@ export default function PendingBills() {
             align: "right" as const,
             render: (b: Bill) => (
               <span className="actions">
+                <button className="link" onClick={() => openPay(b)}>Pay</button>
                 <button className="link" onClick={() => openEdit(b)}>Edit</button>
                 <button className="link danger" onClick={() => setToDelete(b)}>Delete</button>
               </span>
@@ -245,6 +306,45 @@ export default function PendingBills() {
           <div className="form-actions">
             <button className="secondary" onClick={() => setEditing(null)}>Cancel</button>
             <button className="primary" onClick={save}>Save</button>
+          </div>
+        </Modal>
+      )}
+
+      {paying && (
+        <Modal title={`Record payment: ${paying.invoice_number}`} onClose={() => setPaying(null)}>
+          <p className="count">
+            {paying.vendor_name} · {formatAmount(paying.amount)}
+          </p>
+          <div className="field">
+            <label>Payment date</label>
+            <input type="date" value={pay.payment_date} onChange={(e) => setPay({ ...pay, payment_date: e.target.value })} />
+          </div>
+          <div className="field">
+            <label>Reference type</label>
+            <select value={pay.reference_type}
+              onChange={(e) => setPay({ ...pay, reference_type: e.target.value as PayState["reference_type"] })}>
+              <option value="UTR">UTR (NEFT / RTGS)</option>
+              <option value="UPI">UPI</option>
+              <option value="Cheque">Cheque</option>
+            </select>
+          </div>
+          <div className="field">
+            <label>Transaction reference</label>
+            <input value={pay.transaction_reference} onChange={(e) => setPay({ ...pay, transaction_reference: e.target.value })} />
+          </div>
+          <div className="field">
+            <label>Paying bank account</label>
+            <select value={pay.bank_account_id}
+              onChange={(e) => setPay({ ...pay, bank_account_id: e.target.value })}>
+              {banks.map((b) => (
+                <option key={b.id} value={b.id}>{b.bank_name} ({b.account_masked})</option>
+              ))}
+            </select>
+          </div>
+          {payError && <p className="form-error">{payError}</p>}
+          <div className="form-actions">
+            <button className="secondary" onClick={() => setPaying(null)}>Cancel</button>
+            <button className="primary" onClick={savePayment}>Save payment</button>
           </div>
         </Modal>
       )}

@@ -17,7 +17,9 @@ def record_payment(
     user: User = Depends(require_role("AP Executive")),
 ):
     bill = db.get(Bill, bill_id)
-    return service.record_payment(db, bill, data, user.email)
+    payment = service.record_payment(db, bill, data, user.email)
+    payment.payment_status = "On time" if payment.payment_date <= payment.due_date else "Late"
+    return payment
 
 @router.get("/payments")
 def list_payments(
