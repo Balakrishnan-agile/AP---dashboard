@@ -2,7 +2,7 @@ import os
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import create_engine, text
-from app.routers import me, bills, bank_accounts
+from app.routers import me, bills, bank_accounts, payments 
 
 engine = create_engine(os.environ["DATABASE_URL"], pool_pre_ping=True)
 app = FastAPI(title="AP Dashboard API")
@@ -17,6 +17,7 @@ app.add_middleware(
 app.include_router(me.router)
 app.include_router(bills.router)
 app.include_router(bank_accounts.router)
+app.include_router(payments.router)
 
 @app.get("/health")
 def health():

@@ -1,6 +1,7 @@
 from datetime import date
 from decimal import Decimal
 from pydantic import BaseModel, ConfigDict, Field, model_validator
+from typing import Literal
 
 class BillIn(BaseModel):
     invoice_number: str = Field(min_length=1, max_length=60)
@@ -62,3 +63,23 @@ class BankAccountOut(BaseModel):
     available_balance: Decimal
     balance_date: date
     remarks: str
+
+class PaymentIn(BaseModel):
+    payment_date: date
+    reference_type: Literal["UTR", "UPI", "Cheque"]
+    transaction_reference: str = Field(min_length=1, max_length=60)
+    bank_account_id: int = Field(gt=0)
+
+class PaymentOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    bill_id: int
+    invoice_number: str
+    vendor_name: str
+    invoice_date: date
+    due_date: date
+    amount: Decimal
+    payment_date: date
+    reference_type: str
+    transaction_reference: str
+    bank_account_id: int

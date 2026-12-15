@@ -14,7 +14,7 @@ def get_or_create_vendor(db: Session, name: str) -> Vendor:
 
 def list_bills(db: Session, q: str | None = None, vendor: str | None = None,
                limit: int = 50, offset: int = 0):
-    stmt = select(Bill).join(Vendor)
+    stmt = select(Bill).join(Vendor).where(Bill.status == "Pending")
     if q:
         term = f"%{q.replace(chr(0), '')}%"
         stmt = stmt.where(or_(Bill.invoice_number.ilike(term), Vendor.name.ilike(term)))
