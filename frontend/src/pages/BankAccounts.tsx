@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { api } from "../api";
 import { useAuth } from "../auth";
 import Table, { type Column } from "../components/Table";
+import Modal from "../components/Modal";
 
 export interface BankAccount {
   id: number;
@@ -11,6 +12,22 @@ export interface BankAccount {
   balance_date: string;
   remarks: string;
 }
+
+interface FormState {
+  bank_name: string;
+  account_masked: string;
+  available_balance: string;
+  balance_date: string;
+  remarks: string;
+}
+
+const EMPTY_FORM: FormState = {
+  bank_name: "",
+  account_masked: "",
+  available_balance: "",
+  balance_date: "",
+  remarks: "",
+};
 
 function formatDate(iso: string): string {
   return new Date(iso + "T00:00:00").toLocaleDateString("en-GB", {
@@ -27,13 +44,74 @@ export default function BankAccounts() {
   const [accounts, setAccounts] = useState<BankAccount[]>([]);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
+  // Form state: null = closed, "new" = adding, or the account being edited
+  const [editing, setEditing] = useState<BankAccount | "new" | null>(null);
+  const [form, setForm] = useState<FormState>(EMPTY_FORM);
+  const [formError, setFormError] = useState<string | null>(null);
+
+  const [toDelete, setToDelete] = useState<BankAccount | null>(null);
+
+  function load() {
     api<BankAccount[]>("/bank-accounts", user.email)
-      .then(setAccounts)
+      .then((data) => {
+        setAccounts(data);
+        setError(null);
+      })
       .catch((e: Error) => setError(e.message));
-  }, [user.email]);
+  }
+
+  useEffect(load, [user.email]);
 
   const total = accounts.reduce((sum, a) => sum + Number(a.available_balance), 0);
+
+  function openAdd() {
+    setForm(EMPTY_FORM);
+    setFormError(null);
+    setEditing("new");
+  }
+
+  function openEdit(account: BankAccount) {
+    setForm({
+      bank_name: account.bank_name,
+      account_masked: account.account_masked,
+      available_balance: account.available_balance,
+      balance_date: account.balance_date,
+      remarks: account.remarks,
+    });
+    setFormError(null);
+    setEditing(account);
+  }
+
+  async function save() {
+    const body = {
+      ...form,
+      available_balance: Number(form.available_balance),
+      remarks: form.remarks,
+    };
+    try {
+      if (editing === "new") {
+        await api("/bank-accounts", user.email, { method: "POST", body });
+      } else if (editing) {
+        await api(`/bank-accounts/${editing.id}`, user.email, { method: "PUT", body });
+      }
+      setEditing(null);
+      load();
+    } catch (e) {
+      setFormError((e as Error).message);
+    }
+  }
+
+  async function confirmDelete() {
+    if (!toDelete) return;
+    try {
+      await api(`/bank-accounts/${toDelete.id}`, user.email, { method: "DELETE" });
+      setToDelete(null);
+      load();
+    } catch (e) {
+      setError((e as Error).message);
+      setToDelete(null);
+    }
+  }
 
   const columns: Column<BankAccount>[] = [
     { header: "Bank", render: (a) => a.bank_name },
@@ -50,10 +128,10 @@ export default function BankAccounts() {
           {
             header: "Actions",
             align: "right" as const,
-            render: () => (
+            render: (a: BankAccount) => (
               <span className="actions">
-                <button className="link">Edit</button>
-                <button className="link danger">Delete</button>
+                <button className="link" onClick={() => openEdit(a)}>Edit</button>
+                <button className="link danger" onClick={() => setToDelete(a)}>Delete</button>
               </span>
             ),
           },
@@ -64,13 +142,63 @@ export default function BankAccounts() {
   return (
     <>
       <div className="toolbar">
-        <span className="total">Total balance: ₹{total.toLocaleString("en-IN", { minimumFractionDigits: 2 })}</span>
-        {canWrite && <button className="primary">+ Add bank account</button>}
+        <span className="total">
+          Total balance: ₹{total.toLocaleString("en-IN", { minimumFractionDigits: 2 })}
+        </span>
+        {canWrite && (
+          <button className="primary" onClick={openAdd}>+ Add bank account</button>
+        )}
       </div>
 
       {error && <p className="error">{error}</p>}
 
       <Table columns={columns} rows={accounts} rowKey={(a) => a.id} emptyText="No bank accounts yet." />
+
+      {editing !== null && (
+        <Modal
+          title={editing === "new" ? "Add bank account" : "Edit bank account"}
+          onClose={() => setEditing(null)}
+        >
+          <div className="field">
+            <label>Bank name</label>
+            <input value={form.bank_name} onChange={(e) => setForm({ ...form, bank_name: e.target.value })} />
+          </div>
+          <div className="field">
+            <label>Account (masked)</label>
+            <input value={form.account_masked} onChange={(e) => setForm({ ...form, account_masked: e.target.value })} />
+          </div>
+          <div className="field">
+            <label>Available balance (INR)</label>
+            <input type="number" min="0" step="0.01" value={form.available_balance}
+              onChange={(e) => setForm({ ...form, available_balance: e.target.value })} />
+          </div>
+          <div className="field">
+            <label>Balance date</label>
+            <input type="date" value={form.balance_date} onChange={(e) => setForm({ ...form, balance_date: e.target.value })} />
+          </div>
+          <div className="field">
+            <label>Remarks</label>
+            <input value={form.remarks} onChange={(e) => setForm({ ...form, remarks: e.target.value })} />
+          </div>
+          {formError && <p className="form-error">{formError}</p>}
+          <div className="form-actions">
+            <button className="secondary" onClick={() => setEditing(null)}>Cancel</button>
+            <button className="primary" onClick={save}>Save</button>
+          </div>
+        </Modal>
+      )}
+
+      {toDelete && (
+        <Modal title="Delete bank account?" onClose={() => setToDelete(null)}>
+          <p>
+            Delete {toDelete.bank_name} ({toDelete.account_masked})? The change is recorded in the audit log.
+          </p>
+          <div className="form-actions">
+            <button className="secondary" onClick={() => setToDelete(null)}>Cancel</button>
+            <button className="danger-btn" onClick={confirmDelete}>Delete</button>
+          </div>
+        </Modal>
+      )}
     </>
   );
 }

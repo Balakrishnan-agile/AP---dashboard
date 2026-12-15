@@ -303,3 +303,111 @@ thead th {
   min-height: 0;
   overflow: auto;
 }
+
+/* Popup form */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(31, 59, 71, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+}
+
+.modal {
+  background: #ffffff;
+  border-radius: 12px;
+  padding: 20px 22px;
+  width: 380px;
+  max-width: 92vw;
+  box-shadow: 0 10px 30px rgba(31, 59, 71, 0.25);
+}
+
+.modal h2 {
+  font-size: 16px;
+  margin: 0 0 14px;
+  color: var(--text);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 10px;
+}
+
+.field label {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.field input {
+  padding: 7px 9px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font: inherit;
+  font-size: 13px;
+  color: var(--text);
+}
+
+.form-error {
+  color: #b3261e;
+  font-size: 12px;
+  margin: 4px 0 8px;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.secondary {
+  background: #ffffff;
+  border: 1px solid var(--side);
+  color: var(--side);
+  border-radius: 14px;
+  padding: 6px 12px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.danger-btn {
+  background: #b3261e;
+  color: #ffffff;
+  border: 0;
+  border-radius: 14px;
+  padding: 6px 12px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+/* Form inputs: dark text on a white field */
+.modal input,
+.modal select {
+  background: #ffffff;
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 7px 9px;
+  font: inherit;
+  font-size: 13px;
+  width: 100%;
+  color-scheme: light;
+}
+
+.modal input::placeholder {
+  color: var(--text-muted);
+}
+
+.modal input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(111, 151, 166, 0.25);
+}
+
+.modal .field label {
+  color: var(--text-muted);
+}
