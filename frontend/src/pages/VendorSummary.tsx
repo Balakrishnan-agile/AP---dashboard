@@ -149,6 +149,7 @@ export default function VendorSummary() {
         {rows.length} vendors · {totals.bills} bills · outstanding{" "}
         {totals.outstanding.toLocaleString("en-IN", { minimumFractionDigits: 2 })}
       </p>
+      <p className="hint">Click a vendor to see its bills.</p>
 
       {error && <p className="error">{error}</p>}
 
