@@ -417,3 +417,11 @@ thead th {
   color: var(--text-muted);
   margin: 0 0 8px;
 }
+
+tr.clickable {
+  cursor: pointer;
+}
+
+tr.clickable:hover td {
+  background: var(--panel-soft);
+}

@@ -11,9 +11,16 @@ interface TableProps<T> {
   rows: T[];
   rowKey: (row: T) => string | number;
   emptyText?: string;
+  onRowClick?: (row: T) => void;
 }
 
-export default function Table<T>({ columns, rows, rowKey, emptyText = "No records found." }: TableProps<T>) {
+export default function Table<T>({
+  columns,
+  rows,
+  rowKey,
+  emptyText = "No records found.",
+  onRowClick,
+}: TableProps<T>) {
   return (
     <div className="card table-card">
       <table>
@@ -35,7 +42,11 @@ export default function Table<T>({ columns, rows, rowKey, emptyText = "No record
             </tr>
           ) : (
             rows.map((row) => (
-              <tr key={rowKey(row)}>
+              <tr
+                key={rowKey(row)}
+                className={onRowClick ? "clickable" : ""}
+                onClick={() => onRowClick?.(row)}
+              >
                 {columns.map((col) => (
                   <td key={col.header} className={col.align === "right" ? "right" : ""}>
                     {col.render(row)}
