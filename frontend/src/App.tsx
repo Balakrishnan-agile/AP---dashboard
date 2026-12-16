@@ -1,50 +1,144 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { AuthProvider, USERS, useAuth } from "./auth";
+import Dashboard from "./pages/Dashboard";
 import PendingBills from "./pages/PendingBills";
 import BankAccounts from "./pages/BankAccounts";
 import PaidRegister from "./pages/PaidRegister";
 import VendorSummary from "./pages/VendorSummary";
 import "./App.css";
 
-const MENU = [
-  "Dashboard",
-  "Bank Accounts",
-  "Pending Bills",
-  "Paid Register",
-  "Vendor Summary",
-  "Import Excel",
-  "Audit Log",
-  "Export CSV",
+const ICON = {
+  viewBox: "0 0 24 24",
+  fill: "none",
+  stroke: "currentColor",
+  strokeWidth: 1.8,
+  strokeLinecap: "round" as const,
+  strokeLinejoin: "round" as const,
+};
+
+const MENU: { label: string; icon: ReactNode }[] = [
+  {
+    label: "Dashboard",
+    icon: (
+      <svg {...ICON}>
+        <rect x="3" y="3" width="7" height="7" rx="1.5" />
+        <rect x="14" y="3" width="7" height="7" rx="1.5" />
+        <rect x="3" y="14" width="7" height="7" rx="1.5" />
+        <rect x="14" y="14" width="7" height="7" rx="1.5" />
+      </svg>
+    ),
+  },
+  {
+    label: "Bank Accounts",
+    icon: (
+      <svg {...ICON}>
+        <path d="M3 10l9-6 9 6" />
+        <path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8" />
+        <path d="M3 20h18" />
+      </svg>
+    ),
+  },
+  {
+    label: "Pending Bills",
+    icon: (
+      <svg {...ICON}>
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 7v5l3 2" />
+      </svg>
+    ),
+  },
+  {
+    label: "Paid Register",
+    icon: (
+      <svg {...ICON}>
+        <circle cx="12" cy="12" r="9" />
+        <path d="M8 12.5l2.5 2.5L16 9.5" />
+      </svg>
+    ),
+  },
+  {
+    label: "Vendor Summary",
+    icon: (
+      <svg {...ICON}>
+        <circle cx="9" cy="8" r="3.5" />
+        <path d="M2.5 20c.6-3.4 3.2-5.5 6.5-5.5s5.9 2.1 6.5 5.5" />
+        <path d="M16 4.6a3.5 3.5 0 010 6.8M18.5 14.7c1.5.9 2.4 2.7 2.7 5.3" />
+      </svg>
+    ),
+  },
+  {
+    label: "Import Excel",
+    icon: (
+      <svg {...ICON}>
+        <path d="M12 3v12M8 11l4 4 4-4" />
+        <path d="M4 17v3h16v-3" />
+      </svg>
+    ),
+  },
+  {
+    label: "Audit Log",
+    icon: (
+      <svg {...ICON}>
+        <rect x="5" y="4" width="14" height="17" rx="2" />
+        <path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h4" />
+      </svg>
+    ),
+  },
+  {
+    label: "Export CSV",
+    icon: (
+      <svg {...ICON}>
+        <path d="M12 15V3M8 7l4-4 4 4" />
+        <path d="M4 17v3h16v-3" />
+      </svg>
+    ),
+  },
 ];
 
 function renderPage(page: string) {
-  if (page === "Pending Bills") return <PendingBills />;
+  if (page === "Dashboard") return <Dashboard />;
   if (page === "Bank Accounts") return <BankAccounts />;
+  if (page === "Pending Bills") return <PendingBills />;
   if (page === "Paid Register") return <PaidRegister />;
   if (page === "Vendor Summary") return <VendorSummary />;
   return <p className="placeholder">This screen is built in a later step.</p>;
 }
 
+function todayLabel(): string {
+  return new Date().toLocaleDateString("en-GB", {
+    weekday: "long", day: "2-digit", month: "long", year: "numeric",
+  });
+}
+
 function Layout() {
   const { user, setUserEmail } = useAuth();
-  const [page, setPage] = useState("Pending Bills");
+  const [page, setPage] = useState("Dashboard");
 
   const visibleMenu = MENU.filter(
-    (item) => item !== "Import Excel" || user.role === "AP Executive"
+    (item) => item.label !== "Import Excel" || user.role === "AP Executive"
   );
 
   return (
-    <div className="app">
+    <div className={page === "Dashboard" ? "app app-scroll" : "app"}>
       <aside className="sidebar">
-        <div className="logo">AP</div>
+        <div className="brand">
+          <div className="brand-mark">AP</div>
+          <div>
+            <div className="brand-name">AP Dashboard</div>
+            <div className="brand-sub">Accounts Payable</div>
+          </div>
+        </div>
+
+        <div className="nav-label">Menu</div>
         <nav>
           {visibleMenu.map((item) => (
             <button
-              key={item}
-              className={item === page ? "menu-item active" : "menu-item"}
-              onClick={() => setPage(item)}
+              key={item.label}
+              className={item.label === page ? "menu-item active" : "menu-item"}
+              onClick={() => setPage(item.label)}
             >
-              {item}
+              <span className="menu-icon">{item.icon}</span>
+              <span>{item.label}</span>
             </button>
           ))}
         </nav>
@@ -52,6 +146,7 @@ function Layout() {
 
       <div className="main">
         <header className="topbar">
+          <div className="topbar-left">{todayLabel()}</div>
           <div className="profile">
             <div className="avatar">
               {user.name.split(" ").map((p) => p[0]).join("")}

@@ -1,0 +1,148 @@
+import { useEffect, useState } from "react";
+import { api } from "../api";
+import { useAuth } from "../auth";
+import Table, { type Column } from "../components/Table";
+
+interface Bucket {
+  name: string;
+  count: number;
+  amount: string;
+}
+
+interface OutflowDay {
+  date: string;
+  amount: string;
+}
+
+interface OldestBill {
+  invoice_number: string;
+  vendor_name: string;
+  invoice_date: string;
+  due_date: string;
+  age_days: number;
+  amount: string;
+}
+
+interface FundPosition {
+  bank_total: string;
+  outstanding: string;
+  net_position: string;
+  overdue: string;
+  due_buckets: Bucket[];
+  ageing: Bucket[];
+  outflow_14_days: OutflowDay[];
+  oldest_bills: OldestBill[];
+}
+
+function formatDate(iso: string): string {
+  return new Date(iso + "T00:00:00").toLocaleDateString("en-GB", {
+    day: "2-digit", month: "short", year: "numeric",
+  });
+}
+
+function formatAmount(value: string): string {
+  return Number(value).toLocaleString("en-IN", { minimumFractionDigits: 2 });
+}
+
+function lakh(value: string): string {
+  const n = Number(value);
+  return `${n < 0 ? "-" : ""}₹${(Math.abs(n) / 100000).toFixed(2)} L`;
+}
+
+export default function Dashboard() {
+  const { user } = useAuth();
+  const [data, setData] = useState<FundPosition | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    api<FundPosition>("/dashboard/fund-position", user.email)
+      .then(setData)
+      .catch((e: Error) => setError(e.message));
+  }, [user.email]);
+
+  if (error) return <p className="error">{error}</p>;
+  if (!data) return <p className="count">Loading…</p>;
+
+  const net = Number(data.net_position);
+  const maxOutflow = Math.max(...data.outflow_14_days.map((d) => Number(d.amount)), 1);
+  const maxAgeing = Math.max(...data.ageing.map((b) => Number(b.amount)), 1);
+
+  const oldestColumns: Column<OldestBill>[] = [
+    { header: "Invoice", render: (b) => b.invoice_number },
+    { header: "Vendor", render: (b) => b.vendor_name },
+    { header: "Invoice date", render: (b) => formatDate(b.invoice_date) },
+    { header: "Due date", render: (b) => formatDate(b.due_date) },
+    { header: "Age (days)", align: "right", render: (b) => b.age_days },
+    { header: "Amount", align: "right", render: (b) => formatAmount(b.amount) },
+  ];
+
+  return (
+    <>
+      <div className="grid4">
+        <div className="card kpi">
+          <div className="label">Total bank balance</div>
+          <div className="value">{lakh(data.bank_total)}</div>
+        </div>
+        <div className="card kpi">
+          <div className="label">Total outstanding</div>
+          <div className="value">{lakh(data.outstanding)}</div>
+        </div>
+        <div className="card kpi">
+          <div className="label">Net fund position</div>
+          <div className={net < 0 ? "value neg" : "value"}>{lakh(data.net_position)}</div>
+        </div>
+        <div className="card kpi">
+          <div className="label">Overdue</div>
+          <div className="value neg">{lakh(data.overdue)}</div>
+        </div>
+      </div>
+
+      <div className="grid2">
+        <div className="card">
+          <h2>Due date buckets</h2>
+          {data.due_buckets.map((b) => (
+            <div className="row" key={b.name}>
+              <span>{b.name} <span className="ro">({b.count})</span></span>
+              <strong>{formatAmount(b.amount)}</strong>
+            </div>
+          ))}
+        </div>
+        <div className="card">
+          <h2>Ageing summary (invoice date)</h2>
+          {data.ageing.map((b) => (
+            <div className="bar-row" key={b.name}>
+              <span className="bar-label">{b.name} <span className="ro">({b.count})</span></span>
+              <div className="bar-track">
+                <div className="bar-fill" style={{ width: `${(Number(b.amount) / maxAgeing) * 100}%` }} />
+              </div>
+              <strong>{formatAmount(b.amount)}</strong>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="card">
+        <h2>Payment outflow, next 14 days</h2>
+        <div className="outflow">
+          {data.outflow_14_days.map((d) => (
+            <div className="outflow-col" key={d.date} title={`${formatDate(d.date)}: ${formatAmount(d.amount)}`}>
+              <div className="outflow-bar-wrap">
+                <div
+                  className="outflow-bar"
+                  style={{ height: `${(Number(d.amount) / maxOutflow) * 100}%` }}
+                />
+              </div>
+              <span className="outflow-day">
+                {new Date(d.date + "T00:00:00").toLocaleDateString("en-GB", { day: "2-digit", month: "short" })}
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <h2 className="section-title">Eight oldest outstanding bills</h2>
+      <Table columns={oldestColumns} rows={data.oldest_bills} rowKey={(b) => b.invoice_number}
+        emptyText="No outstanding bills." />
+    </>
+  );
+}
