@@ -16,11 +16,12 @@ export interface AuditRow {
   new_value: string | null;
 }
 
-const ACTIONS = ["All", "Create", "Update", "Delete", "Payment"];
+const ACTIONS = ["All", "Create", "Update", "Delete", "Payment", "Import"];
 
 function actionClass(action: string): string {
   if (action === "Delete") return "pill overdue";
   if (action === "Create" || action === "Payment") return "pill later";
+  if (action === "Import") return "pill soon";
   return "pill soon";
 }
 
