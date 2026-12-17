@@ -6,6 +6,7 @@ import BankAccounts from "./pages/BankAccounts";
 import PaidRegister from "./pages/PaidRegister";
 import VendorSummary from "./pages/VendorSummary";
 import AuditLog from "./pages/AuditLog";
+import ExportCsv from "./pages/ExportCsv";
 import "./App.css";
 
 const ICON = {
@@ -103,6 +104,7 @@ function renderPage(page: string) {
   if (page === "Paid Register") return <PaidRegister />;
   if (page === "Vendor Summary") return <VendorSummary />;
   if (page === "Audit Log") return <AuditLog />;
+  if (page === "Export CSV") return <ExportCsv />;
   return <p className="placeholder">This screen is built in a later step.</p>;
 }
 

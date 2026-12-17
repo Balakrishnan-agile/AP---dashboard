@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { api } from "../api";
 import { useAuth } from "../auth";
 import Table, { type Column } from "../components/Table";
+import { downloadCsv } from "../utils/csv";
 
 export interface AuditRow {
   id: number;
@@ -61,6 +62,23 @@ export default function AuditLog() {
     { header: "New value", render: (r) => r.new_value ?? "-" },
   ];
 
+  function exportCsv() {
+    downloadCsv(
+      `audit-log-${new Date().toISOString().slice(0, 10)}.csv`,
+      [
+        { header: "When", value: (r: AuditRow) => r.occurred_at },
+        { header: "User", value: (r: AuditRow) => r.user_email },
+        { header: "Action", value: (r: AuditRow) => r.action },
+        { header: "Entity", value: (r: AuditRow) => r.entity },
+        { header: "Record", value: (r: AuditRow) => r.record_id },
+        { header: "Field", value: (r: AuditRow) => r.field },
+        { header: "Old value", value: (r: AuditRow) => r.old_value },
+        { header: "New value", value: (r: AuditRow) => r.new_value },
+      ],
+      rows
+    );
+  }
+
   return (
     <>
       <div className="toolbar">
@@ -80,6 +98,9 @@ export default function AuditLog() {
           ))}
         </select>
         <span className="total">{rows.length} entries</span>
+        <button className="secondary" onClick={exportCsv} disabled={rows.length === 0}>
+          Export CSV
+        </button>
       </div>
 
       <p className="hint">Read only. Audit entries cannot be edited or deleted.</p>
