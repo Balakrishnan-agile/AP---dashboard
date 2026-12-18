@@ -1,9 +1,12 @@
+from zoneinfo import ZoneInfo
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 from app.auth import get_current_user
 from app.db import get_db
 from app.models import User
 from app.services import audit_log as service
+
+IST = ZoneInfo("Asia/Kolkata")
 
 router = APIRouter(tags=["audit"])
 
@@ -20,7 +23,7 @@ def list_audit(
     return [
         {
             "id": r.id,
-            "occurred_at": r.occurred_at.strftime("%d %b %Y, %H:%M"),
+            "occurred_at": r.occurred_at.astimezone(IST).strftime("%d %b %Y, %H:%M"),
             "user_email": r.user_email,
             "action": r.action,
             "entity": r.entity,
