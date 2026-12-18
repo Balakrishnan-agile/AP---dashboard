@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { api } from "../api";
 import { useAuth } from "../auth";
 import Table, { type Column } from "../components/Table";
+import TiltCard from "../components/TiltCard";
+import { useCountUp } from "../components/useCountUp";
 
 interface Bucket {
   name: string;
@@ -44,9 +46,13 @@ function formatAmount(value: string): string {
   return Number(value).toLocaleString("en-IN", { minimumFractionDigits: 2 });
 }
 
-function lakh(value: string): string {
-  const n = Number(value);
-  return `${n < 0 ? "-" : ""}₹${(Math.abs(n) / 100000).toFixed(2)} L`;
+function lakh(value: number): string {
+  return `${value < 0 ? "-" : ""}₹${(Math.abs(value) / 100000).toFixed(2)} L`;
+}
+
+function CountUpValue({ value, format }: { value: number; format: (n: number) => string }) {
+  const shown = useCountUp(value);
+  return <>{format(shown)}</>;
 }
 
 export default function Dashboard() {
@@ -79,26 +85,34 @@ export default function Dashboard() {
   return (
     <>
       <div className="grid4">
-        <div className="card kpi">
+        <TiltCard className="kpi">
           <div className="label">Total bank balance</div>
-          <div className="value">{lakh(data.bank_total)}</div>
-        </div>
-        <div className="card kpi">
+          <div className="value">
+            <CountUpValue value={Number(data.bank_total)} format={lakh} />
+          </div>
+        </TiltCard>
+        <TiltCard className="kpi">
           <div className="label">Total outstanding</div>
-          <div className="value">{lakh(data.outstanding)}</div>
-        </div>
-        <div className="card kpi">
+          <div className="value">
+            <CountUpValue value={Number(data.outstanding)} format={lakh} />
+          </div>
+        </TiltCard>
+        <TiltCard className="kpi">
           <div className="label">Net fund position</div>
-          <div className={net < 0 ? "value neg" : "value"}>{lakh(data.net_position)}</div>
-        </div>
-        <div className="card kpi">
+          <div className={net < 0 ? "value neg" : "value"}>
+            <CountUpValue value={net} format={lakh} />
+          </div>
+        </TiltCard>
+        <TiltCard className="kpi">
           <div className="label">Overdue</div>
-          <div className="value neg">{lakh(data.overdue)}</div>
-        </div>
+          <div className="value neg">
+            <CountUpValue value={Number(data.overdue)} format={lakh} />
+          </div>
+        </TiltCard>
       </div>
 
       <div className="grid2">
-        <div className="card">
+        <TiltCard maxDegrees={3}>
           <h2>Due date buckets</h2>
           {data.due_buckets.map((b) => (
             <div className="row" key={b.name}>
@@ -106,8 +120,8 @@ export default function Dashboard() {
               <strong>{formatAmount(b.amount)}</strong>
             </div>
           ))}
-        </div>
-        <div className="card">
+        </TiltCard>
+        <TiltCard maxDegrees={3}>
           <h2>Ageing summary (invoice date)</h2>
           {data.ageing.map((b) => (
             <div className="bar-row" key={b.name}>
@@ -118,10 +132,10 @@ export default function Dashboard() {
               <strong>{formatAmount(b.amount)}</strong>
             </div>
           ))}
-        </div>
+        </TiltCard>
       </div>
 
-      <div className="card">
+      <TiltCard maxDegrees={3}>
         <h2>Payment outflow, next 14 days</h2>
         <div className="outflow">
           {data.outflow_14_days.map((d) => (
@@ -138,7 +152,7 @@ export default function Dashboard() {
             </div>
           ))}
         </div>
-      </div>
+      </TiltCard>
 
       <h2 className="section-title">Eight oldest outstanding bills</h2>
       <Table columns={oldestColumns} rows={data.oldest_bills} rowKey={(b) => b.invoice_number}

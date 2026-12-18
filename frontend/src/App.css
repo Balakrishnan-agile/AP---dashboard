@@ -955,3 +955,110 @@ select.filter option,
   color: var(--text);
   background: var(--surface);
 }
+
+/* ===== Interactive hover effects ===== */
+.tilt {
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.tilt:hover {
+  border-color: rgba(129, 140, 248, 0.35);
+  box-shadow:
+    0 0 0 1px rgba(129, 140, 248, 0.25),
+    0 0 24px 4px rgba(99, 102, 241, 0.28),
+    0 16px 36px rgba(79, 70, 229, 0.18);
+}
+
+/* Table rows: border highlight only, no tilt */
+tr.clickable:hover td {
+  box-shadow: inset 0 0 0 0 transparent;
+}
+
+/* Side menu: slide on hover */
+.menu-item {
+  transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.menu-item:hover {
+  transform: translateX(6px);
+}
+
+.menu-item:hover .menu-icon {
+  transform: scale(1.12);
+}
+
+.menu-icon {
+  transition: transform 0.2s ease;
+}
+
+/* Respect the computer's reduce-motion setting */
+@media (prefers-reduced-motion: reduce) {
+  .tilt,
+  .menu-item,
+  .menu-icon {
+    transition: none;
+  }
+  .menu-item:hover,
+  .menu-item:hover .menu-icon {
+    transform: none;
+  }
+}
+
+/* ===== Column lift on table hover ===== */
+table {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+th,
+td {
+  transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+}
+
+/* Lift the column under the cursor: the hovered cell and its column */
+table:hover td:nth-child(1),
+table:hover th:nth-child(1) {
+  transform: none;
+}
+
+td:hover,
+th:hover {
+  position: relative;
+  z-index: 3;
+  transform: translateY(-3px);
+  box-shadow: 0 8px 18px rgba(79, 70, 229, 0.14);
+  background: #ffffff;
+}
+
+/* Hovering a cell also tints the rest of its column */
+th:hover,
+td:hover {
+  background: #ffffff;
+}
+/* Lift every cell in the hovered column */
+table:has(td[data-col]:hover) td[data-col],
+table:has(th[data-col]:hover) th[data-col] {
+  transform: translateY(-2px);
+}
+/* ===== Column lift: the whole hovered column pops up ===== */
+td[data-col],
+th[data-col] {
+  transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+}
+
+/* Lift every cell in the column whose cell is hovered */
+table:has(td[data-col]:hover) td[data-col="0"],
+table:has(td[data-col]:hover) td[data-col="1"],
+table:has(td[data-col]:hover) td[data-col="2"],
+table:has(td[data-col]:hover) td[data-col="3"],
+table:has(td[data-col]:hover) td[data-col="4"],
+table:has(td[data-col]:hover) td[data-col="5"],
+table:has(td[data-col]:hover) td[data-col="6"],
+table:has(td[data-col]:hover) td[data-col="7"] {
+  transform: translateY(-2px);
+}
+.outflow-bar {
+  transition: height 1.6s cubic-bezier(0.22, 1, 0.36, 1);
+}

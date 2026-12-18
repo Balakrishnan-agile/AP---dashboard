@@ -26,8 +26,8 @@ export default function Table<T>({
       <table>
         <thead>
           <tr>
-            {columns.map((col) => (
-              <th key={col.header} className={col.align === "right" ? "right" : ""}>
+            {columns.map((col, i) => (
+              <th key={col.header} data-col={i} className={col.align === "right" ? "right" : ""}>
                 {col.header}
               </th>
             ))}
@@ -47,8 +47,8 @@ export default function Table<T>({
                 className={onRowClick ? "clickable" : ""}
                 onClick={() => onRowClick?.(row)}
               >
-                {columns.map((col) => (
-                  <td key={col.header} className={col.align === "right" ? "right" : ""}>
+                {columns.map((col, i) => (
+                  <td key={col.header} data-col={i} className={col.align === "right" ? "right" : ""}>
                     {col.render(row)}
                   </td>
                 ))}
