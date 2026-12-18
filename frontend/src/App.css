@@ -1062,3 +1062,26 @@ table:has(td[data-col]:hover) td[data-col="7"] {
 .outflow-bar {
   transition: height 1.6s cubic-bezier(0.22, 1, 0.36, 1);
 }
+/* ===== Fonts matching the reference ===== */
+body {
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+h1,
+h2,
+.content h1,
+.kpi .value,
+.brand-name {
+  font-family: "Poppins", "Inter", sans-serif;
+}
+
+.kpi .value {
+  font-weight: 300;
+  font-size: 30px;
+  letter-spacing: -0.5px;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.kpi .value.neg {
+  font-weight: 400;
+}
