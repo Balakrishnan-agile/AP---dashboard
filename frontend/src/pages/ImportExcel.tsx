@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useAuth } from "../auth";
+import { useToast } from "../components/Toast";
 
 type ImportType = "bills" | "payments";
 
@@ -40,17 +41,21 @@ const STATUS_CLASS: Record<PreviewRow["status"], string> = {
 
 export default function ImportExcel() {
   const { user } = useAuth();
+  const toast = useToast();
   const [type, setType] = useState<ImportType>("bills");
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<PreviewResult | null>(null);
   const [result, setResult] = useState<ConfirmResult | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [compact, setCompact] = useState(false);
+  const fileInput = useRef<HTMLInputElement>(null);
 
   function reset() {
     setPreview(null);
     setResult(null);
     setError(null);
+    setCompact(false);
   }
 
   async function send(path: string): Promise<Response> {
@@ -75,10 +80,20 @@ export default function ImportExcel() {
     setResult(null);
     try {
       const res = await send("/imports/preview");
-      setPreview((await res.json()) as PreviewResult);
+      const data = (await res.json()) as PreviewResult;
+      setPreview(data);
+      const rejected = data.counts.rejected;
+      toast.show(
+        rejected > 0
+          ? `Preview ready: ${rejected} row(s) rejected`
+          : `Preview ready: ${data.counts.new} new, ${data.counts.update} update`,
+        rejected > 0 ? "error" : "success"
+      );
     } catch (e) {
-      setError((e as Error).message);
+      const message = (e as Error).message;
+      setError(message);
       setPreview(null);
+      toast.show(message, "error");
     } finally {
       setBusy(false);
     }
@@ -89,37 +104,57 @@ export default function ImportExcel() {
     setError(null);
     try {
       const res = await send("/imports/confirm");
-      setResult((await res.json()) as ConfirmResult);
+      const data = (await res.json()) as ConfirmResult;
+      setResult(data);
       setPreview(null);
       setFile(null);
+      setCompact(false);
+      toast.show(`Import complete: ${data.summary.added} added, ${data.summary.updated} updated`);
     } catch (e) {
-      setError((e as Error).message);
+      const message = (e as Error).message;
+      setError(message);
+      toast.show(message, "error");
     } finally {
       setBusy(false);
     }
   }
 
+  function onTableScroll(e: React.UIEvent<HTMLDivElement>) {
+    setCompact(e.currentTarget.scrollTop > 20);
+  }
+
   const canConfirm = !!preview && (preview.counts.new + preview.counts.update) > 0 && !busy;
 
   return (
-    <>
-      <div className="card" style={{ marginBottom: 14 }}>
-        <h2>Step 1: choose the upload type</h2>
-        <div className="toolbar">
-          <label className="opt">
-            <input type="radio" name="type" checked={type === "bills"}
-              onChange={() => { setType("bills"); reset(); }} /> Bill Register
-          </label>
-          <label className="opt">
-            <input type="radio" name="type" checked={type === "payments"}
-              onChange={() => { setType("payments"); reset(); }} /> Bills with Payment Details
-          </label>
+    <div className={`import-page ${compact ? "is-compact" : ""}`}>
+      <div className="import-head card">
+        <div>
+          <h2>Step 1: choose the upload type</h2>
+          <div className="toolbar">
+            <label className="opt">
+              <input type="radio" name="type" checked={type === "bills"}
+                onChange={() => { setType("bills"); reset(); }} /> Bill Register
+            </label>
+            <label className="opt">
+              <input type="radio" name="type" checked={type === "payments"}
+                onChange={() => { setType("payments"); reset(); }} /> Bills with Payment Details
+            </label>
+          </div>
         </div>
 
-        <h2 style={{ marginTop: 14 }}>Step 2: choose the Excel file and preview</h2>
-        <div className="toolbar">
-          <input type="file" accept=".xlsx"
-            onChange={(e) => { setFile(e.target.files?.[0] ?? null); reset(); }} />
+        <h2 className="import-step2">Step 2: choose the Excel file and preview</h2>
+        <div className="upload-row">
+          <input
+            ref={fileInput}
+            type="file"
+            accept=".xlsx"
+            className="file-hidden"
+            onChange={(e) => { setFile(e.target.files?.[0] ?? null); reset(); }}
+          />
+          <button className="file-btn" onClick={() => fileInput.current?.click()}>
+            Choose File
+          </button>
+          <span className="file-name">{file ? file.name : "No file chosen"}</span>
           <button className="secondary" onClick={runPreview} disabled={!file || busy}>
             {busy ? "Checking…" : "Preview"}
           </button>
@@ -146,7 +181,7 @@ export default function ImportExcel() {
       )}
 
       {preview && (
-        <div className="card">
+        <div className="card preview-card">
           <div className="toolbar">
             <span className="total">
               New {preview.counts.new} · Update {preview.counts.update} · Unchanged {preview.counts.unchanged} · Rejected {preview.counts.rejected}
@@ -157,7 +192,7 @@ export default function ImportExcel() {
             </button>
           </div>
 
-          <div className="tw">
+          <div className="preview-scroll" onScroll={onTableScroll}>
             <table>
               <thead>
                 <tr>
@@ -185,6 +220,6 @@ export default function ImportExcel() {
           </div>
         </div>
       )}
-    </>
+    </div>
   );
 }

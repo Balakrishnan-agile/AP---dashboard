@@ -37,7 +37,14 @@ export default function Table<T>({
           {rows.length === 0 ? (
             <tr>
               <td colSpan={columns.length} className="empty">
-                {emptyText}
+                <div className="empty-art">
+                  <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                    <rect x="3" y="4" width="18" height="16" rx="2" />
+                    <path d="M3 9h18M8 14h8" />
+                  </svg>
+                  <div>{emptyText}</div>
+                </div>
               </td>
             </tr>
           ) : (

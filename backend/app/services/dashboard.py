@@ -42,8 +42,11 @@ def fund_position(db: Session, today: date) -> dict:
     for i in range(14):
         day = today + timedelta(days=i)
         items = [b for b in pending if b.due_date == day]
-        outflow.append({"date": day.isoformat(), "amount": _money(_sum(items))})
-
+        outflow.append({
+            "date": day.isoformat(),
+            "amount": _money(_sum(items)),
+            "bills": [{"vendor_name": b.vendor.name, "amount": _money(b.amount)} for b in items],
+        })
     oldest = sorted(pending, key=lambda b: b.invoice_date)[:8]
 
     return {

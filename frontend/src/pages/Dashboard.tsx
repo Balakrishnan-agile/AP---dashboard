@@ -4,6 +4,7 @@ import { useAuth } from "../auth";
 import Table, { type Column } from "../components/Table";
 import TiltCard from "../components/TiltCard";
 import { useCountUp } from "../components/useCountUp";
+import Donut from "../components/Donut";
 
 interface Bucket {
   name: string;
@@ -14,6 +15,7 @@ interface Bucket {
 interface OutflowDay {
   date: string;
   amount: string;
+  bills: { vendor_name: string; amount: string }[];
 }
 
 interface OldestBill {
@@ -35,6 +37,8 @@ interface FundPosition {
   outflow_14_days: OutflowDay[];
   oldest_bills: OldestBill[];
 }
+
+const BUCKET_COLORS = ["#e11d48", "#f59e0b", "#4f46e5", "#06b6d4", "#8b5cf6", "#10b981"];
 
 function formatDate(iso: string): string {
   return new Date(iso + "T00:00:00").toLocaleDateString("en-GB", {
@@ -111,9 +115,19 @@ export default function Dashboard() {
         </TiltCard>
       </div>
 
-      <div className="grid2">
+      <div className="grid2 dash-row">
         <TiltCard maxDegrees={3}>
           <h2>Due date buckets</h2>
+          <Donut
+            size={140}
+            centerLabel="Outstanding"
+            centerValue={lakh(Number(data.outstanding))}
+            segments={data.due_buckets.map((b, i) => ({
+              label: b.name,
+              value: Number(b.amount),
+              color: BUCKET_COLORS[i % BUCKET_COLORS.length],
+            }))}
+          />
           {data.due_buckets.map((b) => (
             <div className="row" key={b.name}>
               <span>{b.name} <span className="ro">({b.count})</span></span>
@@ -121,38 +135,54 @@ export default function Dashboard() {
             </div>
           ))}
         </TiltCard>
-        <TiltCard maxDegrees={3}>
-          <h2>Ageing summary (invoice date)</h2>
-          {data.ageing.map((b) => (
-            <div className="bar-row" key={b.name}>
-              <span className="bar-label">{b.name} <span className="ro">({b.count})</span></span>
-              <div className="bar-track">
-                <div className="bar-fill" style={{ width: `${(Number(b.amount) / maxAgeing) * 100}%` }} />
-              </div>
-              <strong>{formatAmount(b.amount)}</strong>
-            </div>
-          ))}
-        </TiltCard>
-      </div>
 
-      <TiltCard maxDegrees={3}>
-        <h2>Payment outflow, next 14 days</h2>
-        <div className="outflow">
-          {data.outflow_14_days.map((d) => (
-            <div className="outflow-col" key={d.date} title={`${formatDate(d.date)}: ${formatAmount(d.amount)}`}>
-              <div className="outflow-bar-wrap">
-                <div
-                  className="outflow-bar"
-                  style={{ height: `${(Number(d.amount) / maxOutflow) * 100}%` }}
-                />
+        <div className="dash-stack">
+          <TiltCard maxDegrees={3}>
+            <h2>Ageing summary (invoice date)</h2>
+            {data.ageing.map((b) => (
+              <div className="bar-row" key={b.name}>
+                <span className="bar-label">{b.name} <span className="ro">({b.count})</span></span>
+                <div className="bar-track">
+                  <div className="bar-fill" style={{ width: `${(Number(b.amount) / maxAgeing) * 100}%` }} />
+                </div>
+                <strong>{formatAmount(b.amount)}</strong>
               </div>
-              <span className="outflow-day">
-                {new Date(d.date + "T00:00:00").toLocaleDateString("en-GB", { day: "2-digit", month: "short" })}
-              </span>
+            ))}
+          </TiltCard>
+
+          <TiltCard maxDegrees={3}>
+            <h2>Payment outflow, next 14 days</h2>
+            <div className="outflow">
+              {data.outflow_14_days.map((d) => (
+                <div className="outflow-col" key={d.date}>
+                  {d.bills.length > 0 && (
+                    <div className="outflow-tip">
+                      <div className="outflow-tip-date">
+                        {formatDate(d.date)} · {formatAmount(d.amount)}
+                      </div>
+                      {d.bills.map((b, n) => (
+                        <div className="outflow-tip-row" key={n}>
+                          <span>{b.vendor_name}</span>
+                          <strong>{formatAmount(b.amount)}</strong>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  <div className="outflow-bar-wrap">
+                    <div
+                      className="outflow-bar"
+                      style={{ height: `${(Number(d.amount) / maxOutflow) * 100}%` }}
+                    />
+                  </div>
+                  <span className="outflow-day">
+                    {new Date(d.date + "T00:00:00").toLocaleDateString("en-GB", { day: "2-digit", month: "short" })}
+                  </span>
+                </div>
+              ))}
             </div>
-          ))}
+          </TiltCard>
         </div>
-      </TiltCard>
+      </div>
 
       <h2 className="section-title">Eight oldest outstanding bills</h2>
       <Table columns={oldestColumns} rows={data.oldest_bills} rowKey={(b) => b.invoice_number}

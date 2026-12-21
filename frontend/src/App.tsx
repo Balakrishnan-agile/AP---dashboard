@@ -8,6 +8,7 @@ import VendorSummary from "./pages/VendorSummary";
 import AuditLog from "./pages/AuditLog";
 import ExportCsv from "./pages/ExportCsv";
 import ImportExcel from "./pages/ImportExcel";
+import { ToastProvider } from "./components/Toast";
 import "./App.css";
 
 const ICON = {
@@ -116,6 +117,13 @@ function todayLabel(): string {
   });
 }
 
+function greeting(): string {
+  const h = new Date().getHours();
+  if (h < 12) return "Good morning";
+  if (h < 17) return "Good afternoon";
+  return "Good evening";
+}
+
 function Layout() {
   const { user, setUserEmail } = useAuth();
   const [page, setPage] = useState("Dashboard");
@@ -152,7 +160,12 @@ function Layout() {
 
       <div className="main">
         <header className="topbar">
-          <div className="topbar-left">{todayLabel()}</div>
+          <div className="topbar-left">
+            <div className="greeting">
+              {greeting()}, {user.name.split(" ")[0]}
+            </div>
+            {todayLabel()}
+          </div>
           <div className="profile">
             <div className="avatar">
               {user.name.split(" ").map((p) => p[0]).join("")}
@@ -176,7 +189,9 @@ function Layout() {
 
         <main className="content">
           <h1>{page}</h1>
-          {renderPage(page)}
+          <div key={page} className="page-enter">
+            {renderPage(page)}
+          </div>
         </main>
       </div>
     </div>
@@ -186,7 +201,9 @@ function Layout() {
 export default function App() {
   return (
     <AuthProvider>
-      <Layout />
+      <ToastProvider>
+        <Layout />
+      </ToastProvider>
     </AuthProvider>
   );
 }
