@@ -9,6 +9,8 @@ import AuditLog from "./pages/AuditLog";
 import ExportCsv from "./pages/ExportCsv";
 import ImportExcel from "./pages/ImportExcel";
 import { ToastProvider } from "./components/Toast";
+import Tour from "./components/Tour";
+import { TOUR_STEPS } from "./tourSteps";
 import "./App.css";
 
 const ICON = {
@@ -128,6 +130,28 @@ function Layout() {
   const { user, setUserEmail } = useAuth();
   const [page, setPage] = useState("Dashboard");
 
+  const [seenTours, setSeenTours] = useState<string[]>(() => {
+    try {
+      return JSON.parse(localStorage.getItem("seen-tours") ?? "[]");
+    } catch {
+      return [];
+    }
+  });
+  const steps = TOUR_STEPS[page];
+  const showTour = !!steps && !seenTours.includes(page);
+
+  function finishTour() {
+    const next = [...seenTours, page];
+    setSeenTours(next);
+    localStorage.setItem("seen-tours", JSON.stringify(next));
+  }
+
+  function replayTour(name: string) {
+    const next = seenTours.filter((p) => p !== name);
+    setSeenTours(next);
+    localStorage.setItem("seen-tours", JSON.stringify(next));
+  }
+
   const visibleMenu = MENU.filter(
     (item) => item.label !== "Import Excel" || user.role === "AP Executive"
   );
@@ -166,23 +190,32 @@ function Layout() {
             </div>
             {todayLabel()}
           </div>
-          <div className="profile">
-            <div className="avatar">
-              {user.name.split(" ").map((p) => p[0]).join("")}
-            </div>
-            <div>
-              <select
-                className="user-select"
-                value={user.email}
-                onChange={(e) => setUserEmail(e.target.value)}
-              >
-                {USERS.map((u) => (
-                  <option key={u.email} value={u.email}>
-                    {u.name}
-                  </option>
-                ))}
-              </select>
-              <div className="role">{user.role}</div>
+          <div className="topbar-right">
+            <button
+              className="help-btn"
+              title="Show the tour for this page"
+              onClick={() => replayTour(page)}
+            >
+              ?
+            </button>
+            <div className="profile">
+              <div className="avatar">
+                {user.name.split(" ").map((p) => p[0]).join("")}
+              </div>
+              <div>
+                <select
+                  className="user-select"
+                  value={user.email}
+                  onChange={(e) => setUserEmail(e.target.value)}
+                >
+                  {USERS.map((u) => (
+                    <option key={u.email} value={u.email}>
+                      {u.name}
+                    </option>
+                  ))}
+                </select>
+                <div className="role">{user.role}</div>
+              </div>
             </div>
           </div>
         </header>
@@ -194,6 +227,8 @@ function Layout() {
           </div>
         </main>
       </div>
+
+      {showTour && <Tour key={page} steps={steps} onDone={finishTour} />}
     </div>
   );
 }

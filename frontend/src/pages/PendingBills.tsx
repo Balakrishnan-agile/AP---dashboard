@@ -19,6 +19,8 @@ export interface BankAccount {
   account_masked: string;
 }
 
+type Chip = "all" | "overdue" | "week" | "month";
+
 interface FormState {
   invoice_number: string;
   vendor_name: string;
@@ -88,6 +90,7 @@ export default function PendingBills() {
   const [banks, setBanks] = useState<BankAccount[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
+  const [chip, setChip] = useState<Chip>("all");
   const [today, setToday] = useState<Date>(todayAtMidnight);
 
   // Form state: null = closed, "new" = adding, or the bill being edited
@@ -112,9 +115,7 @@ export default function PendingBills() {
   }, []);
 
   function load() {
-    // TEMPORARY TEST DELAY: remove the next line and the .then wrapper after checking the skeleton
-    new Promise((r) => setTimeout(r, 1000))
-      .then(() => api<Bill[]>("/bills?limit=200", user.email))
+    api<Bill[]>("/bills?limit=200", user.email)
       .then((data) => {
         setBills(data);
         setLoaded(true);
@@ -136,6 +137,11 @@ export default function PendingBills() {
   }, [user.email]);
 
   const filtered = bills.filter((b) => {
+    const days = daysToDue(b.due_date, today);
+    if (chip === "overdue" && days >= 0) return false;
+    if (chip === "week" && (days < 0 || days > 7)) return false;
+    if (chip === "month" && (days < 0 || days > 30)) return false;
+
     const q = search.toLowerCase();
     return (
       b.invoice_number.toLowerCase().includes(q) ||
@@ -272,6 +278,23 @@ export default function PendingBills() {
         {canWrite && (
           <button className="primary" onClick={openAdd}>+ Add bill</button>
         )}
+      </div>
+
+      <div className="chips">
+        {([
+          ["all", "All"],
+          ["overdue", "Overdue"],
+          ["week", "Due this week"],
+          ["month", "Due this month"],
+        ] as const).map(([key, label]) => (
+          <button
+            key={key}
+            className={chip === key ? "chip active" : "chip"}
+            onClick={() => setChip(key)}
+          >
+            {label}
+          </button>
+        ))}
       </div>
 
       {error && <p className="error">{error}</p>}
