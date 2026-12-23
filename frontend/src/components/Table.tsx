@@ -42,7 +42,7 @@ export default function Table<T>({
             Array.from({ length: skeletonRows }).map((_, r) => (
               <tr key={`sk-${r}`} className="skeleton-row">
                 {columns.map((col, i) => (
-                  <td key={i} data-col={i}>
+                    <td key={col.header} data-col={i}>
                     <span className="skeleton-bar" style={{ width: `${55 + ((r * 13 + i * 7) % 35)}%` }} />
                   </td>
                 ))}
