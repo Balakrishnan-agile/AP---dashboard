@@ -12,6 +12,8 @@ interface TableProps<T> {
   rowKey: (row: T) => string | number;
   emptyText?: string;
   onRowClick?: (row: T) => void;
+  loading?: boolean;
+  skeletonRows?: number;
 }
 
 export default function Table<T>({
@@ -20,6 +22,8 @@ export default function Table<T>({
   rowKey,
   emptyText = "No records found.",
   onRowClick,
+  loading = false,
+  skeletonRows = 5,
 }: TableProps<T>) {
   return (
     <div className="card table-card">
@@ -34,7 +38,17 @@ export default function Table<T>({
           </tr>
         </thead>
         <tbody>
-          {rows.length === 0 ? (
+          {loading ? (
+            Array.from({ length: skeletonRows }).map((_, r) => (
+              <tr key={`sk-${r}`} className="skeleton-row">
+                {columns.map((col, i) => (
+                  <td key={i} data-col={i}>
+                    <span className="skeleton-bar" style={{ width: `${55 + ((r * 13 + i * 7) % 35)}%` }} />
+                  </td>
+                ))}
+              </tr>
+            ))
+          ) : rows.length === 0 ? (
             <tr>
               <td colSpan={columns.length} className="empty">
                 <div className="empty-art">

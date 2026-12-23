@@ -59,19 +59,38 @@ function CountUpValue({ value, format }: { value: number; format: (n: number) =>
   return <>{format(shown)}</>;
 }
 
+function DashboardSkeleton() {
+  return (
+    <div className="skeleton-dash">
+      <div className="skeleton-grid">
+        {[0, 1, 2, 3].map((i) => (
+          <div key={i} className="skeleton-card skeleton-bar" />
+        ))}
+      </div>
+      <div className="skeleton-grid two">
+        <div className="skeleton-card tall skeleton-bar" />
+        <div className="skeleton-card tall skeleton-bar" />
+      </div>
+      <div className="skeleton-card wide skeleton-bar" />
+    </div>
+  );
+}
+
 export default function Dashboard() {
   const { user } = useAuth();
   const [data, setData] = useState<FundPosition | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    api<FundPosition>("/dashboard/fund-position", user.email)
+    // TEMPORARY TEST DELAY: remove the next line and the .then wrapper after checking the skeleton
+    new Promise((r) => setTimeout(r, 1500))
+      .then(() => api<FundPosition>("/dashboard/fund-position", user.email))
       .then(setData)
       .catch((e: Error) => setError(e.message));
   }, [user.email]);
 
   if (error) return <p className="error">{error}</p>;
-  if (!data) return <p className="count">Loading…</p>;
+  if (!data) return <DashboardSkeleton />;
 
   const net = Number(data.net_position);
   const maxOutflow = Math.max(...data.outflow_14_days.map((d) => Number(d.amount)), 1);

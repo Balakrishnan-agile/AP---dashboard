@@ -84,6 +84,7 @@ function formatAmount(value: string): string {
 export default function PendingBills() {
   const { user, canWrite } = useAuth();
   const [bills, setBills] = useState<Bill[]>([]);
+  const [loaded, setLoaded] = useState(false);
   const [banks, setBanks] = useState<BankAccount[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
@@ -111,12 +112,18 @@ export default function PendingBills() {
   }, []);
 
   function load() {
-    api<Bill[]>("/bills?limit=200", user.email)
+    // TEMPORARY TEST DELAY: remove the next line and the .then wrapper after checking the skeleton
+    new Promise((r) => setTimeout(r, 1000))
+      .then(() => api<Bill[]>("/bills?limit=200", user.email))
       .then((data) => {
         setBills(data);
+        setLoaded(true);
         setError(null);
       })
-      .catch((e: Error) => setError(e.message));
+      .catch((e: Error) => {
+        setError(e.message);
+        setLoaded(true);
+      });
   }
 
   useEffect(load, [user.email]);
@@ -274,7 +281,12 @@ export default function PendingBills() {
         {outstanding.toLocaleString("en-IN", { minimumFractionDigits: 2 })}
       </p>
 
-      <Table columns={columns} rows={filtered} rowKey={(b) => b.id} />
+      <Table
+        columns={columns}
+        rows={filtered}
+        rowKey={(b) => b.id}
+        loading={!loaded}
+      />
 
       {editing !== null && (
         <Modal

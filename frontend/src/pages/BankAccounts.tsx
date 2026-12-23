@@ -42,6 +42,7 @@ function formatAmount(value: string): string {
 export default function BankAccounts() {
   const { user, canWrite } = useAuth();
   const [accounts, setAccounts] = useState<BankAccount[]>([]);
+  const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   // Form state: null = closed, "new" = adding, or the account being edited
@@ -55,9 +56,13 @@ export default function BankAccounts() {
     api<BankAccount[]>("/bank-accounts", user.email)
       .then((data) => {
         setAccounts(data);
+        setLoaded(true);
         setError(null);
       })
-      .catch((e: Error) => setError(e.message));
+      .catch((e: Error) => {
+        setError(e.message);
+        setLoaded(true);
+      });
   }
 
   useEffect(load, [user.email]);
@@ -152,7 +157,13 @@ export default function BankAccounts() {
 
       {error && <p className="error">{error}</p>}
 
-      <Table columns={columns} rows={accounts} rowKey={(a) => a.id} emptyText="No bank accounts yet." />
+      <Table
+        columns={columns}
+        rows={accounts}
+        rowKey={(a) => a.id}
+        emptyText="No bank accounts yet."
+        loading={!loaded}
+      />
 
       {editing !== null && (
         <Modal
