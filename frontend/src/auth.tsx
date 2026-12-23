@@ -11,8 +11,8 @@ export interface CurrentUser {
 // DEVELOPMENT ONLY: the sample users used for testing.
 // Replaced by Microsoft sign-in in a later step.
 export const USERS: CurrentUser[] = [
-  { email: "asha.menon@example.com", name: "Asha Menon", role: "AP Executive" },
-  { email: "ravi.kumar@example.com", name: "Ravi Kumar", role: "Financial Head" },
+  { email: "asha.real@yourcompany.com", name: "Asha Menon", role: "AP Executive" },
+  { email: "ravi.real@yourcompany.com", name: "Ravi Kumar", role: "Financial Head" },
 ];
 
 interface AuthValue {

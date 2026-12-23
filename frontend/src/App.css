@@ -1592,3 +1592,42 @@ h2,
   color: #ffffff;
   font-weight: 600;
 }
+
+/* ===== Outflow tooltip: not clipped by the chart ===== */
+.dash-stack .outflow {
+  overflow: visible;
+}
+
+.outflow-tip {
+  top: 0;
+  bottom: auto;
+  transform: translateY(4px);
+}
+
+.outflow-col:hover .outflow-tip {
+  transform: translateY(0);
+}
+
+/* Keep tooltips on the right-hand columns inside the card */
+.dash-stack .outflow-col:nth-child(-n+2) .outflow-tip {
+  left: 0;
+  transform: translateY(4px);
+}
+
+.dash-stack .outflow-col:nth-child(-n+2):hover .outflow-tip {
+  transform: translateY(0);
+}
+
+.dash-stack .outflow-col:nth-last-child(-n+3) .outflow-tip {
+  left: auto;
+  right: 0;
+  transform: translateY(4px);
+}
+
+.dash-stack .outflow-col:nth-last-child(-n+3):hover .outflow-tip {
+  transform: translateY(0);
+}
+
+.outflow-tip::after {
+  display: none;
+}
