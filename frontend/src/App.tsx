@@ -101,18 +101,6 @@ const MENU: { label: string; icon: ReactNode }[] = [
   },
 ];
 
-function renderPage(page: string) {
-  if (page === "Dashboard") return <Dashboard />;
-  if (page === "Bank Accounts") return <BankAccounts />;
-  if (page === "Pending Bills") return <PendingBills />;
-  if (page === "Paid Register") return <PaidRegister />;
-  if (page === "Vendor Summary") return <VendorSummary />;
-  if (page === "Audit Log") return <AuditLog />;
-  if (page === "Export CSV") return <ExportCsv />;
-  if (page === "Import Excel") return <ImportExcel />;
-  return <p className="placeholder">This screen is built in a later step.</p>;
-}
-
 function todayLabel(): string {
   return new Date().toLocaleDateString("en-GB", {
     weekday: "long", day: "2-digit", month: "long", year: "numeric",
@@ -129,6 +117,7 @@ function greeting(): string {
 function Layout() {
   const { user, setUserEmail } = useAuth();
   const [page, setPage] = useState("Dashboard");
+  const [openVendor, setOpenVendor] = useState<string | null>(null);
 
   const [seenTours, setSeenTours] = useState<string[]>(() => {
     try {
@@ -150,6 +139,23 @@ function Layout() {
     const next = seenTours.filter((p) => p !== name);
     setSeenTours(next);
     localStorage.setItem("seen-tours", JSON.stringify(next));
+  }
+
+  function goToVendor(name: string) {
+    setOpenVendor(name);
+    setPage("Vendor Summary");
+  }
+
+  function renderPage(current: string) {
+    if (current === "Dashboard") return <Dashboard />;
+    if (current === "Bank Accounts") return <BankAccounts />;
+    if (current === "Pending Bills") return <PendingBills onVendorClick={goToVendor} />;
+    if (current === "Paid Register") return <PaidRegister />;
+    if (current === "Vendor Summary") return <VendorSummary initialVendorName={openVendor} />;
+    if (current === "Audit Log") return <AuditLog />;
+    if (current === "Export CSV") return <ExportCsv />;
+    if (current === "Import Excel") return <ImportExcel />;
+    return <p className="placeholder">This screen is built in a later step.</p>;
   }
 
   const visibleMenu = MENU.filter(

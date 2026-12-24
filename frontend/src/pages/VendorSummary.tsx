@@ -43,7 +43,7 @@ function formatAmount(value: string): string {
   return Number(value).toLocaleString("en-IN", { minimumFractionDigits: 2 });
 }
 
-export default function VendorSummary() {
+export default function VendorSummary({ initialVendorName }: { initialVendorName?: string | null }) {
   const { user } = useAuth();
   const [rows, setRows] = useState<VendorRow[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -55,6 +55,13 @@ export default function VendorSummary() {
       .then(setRows)
       .catch((e: Error) => setError(e.message));
   }, [user.email]);
+
+  // Open the vendor chosen on Pending Bills, once the list has loaded
+  useEffect(() => {
+    if (!initialVendorName || rows.length === 0) return;
+    const match = rows.find((r) => r.vendor_name === initialVendorName);
+    if (match) setSelected(match);
+  }, [initialVendorName, rows]);
 
   useEffect(() => {
     if (!selected) {

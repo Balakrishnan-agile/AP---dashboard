@@ -83,7 +83,7 @@ function formatAmount(value: string): string {
   return Number(value).toLocaleString("en-IN", { minimumFractionDigits: 2 });
 }
 
-export default function PendingBills() {
+export default function PendingBills({ onVendorClick }: { onVendorClick?: (name: string) => void }) {
   const { user, canWrite } = useAuth();
   const [bills, setBills] = useState<Bill[]>([]);
   const [loaded, setLoaded] = useState(false);
@@ -226,19 +226,47 @@ export default function PendingBills() {
   }
 
   const columns: Column<Bill>[] = [
-    { header: "Invoice", render: (b) => b.invoice_number },
-    { header: "Vendor", render: (b) => b.vendor_name },
-    { header: "Invoice date", render: (b) => formatDate(b.invoice_date) },
-    { header: "Due date", render: (b) => formatDate(b.due_date) },
+    {
+      header: "Invoice",
+      render: (b) => b.invoice_number,
+      sortValue: (b) => b.invoice_number,
+    },
+    {
+      header: "Vendor",
+      render: (b) => (
+        <button
+          className="link"
+          onClick={(e) => {
+            e.stopPropagation();
+            onVendorClick?.(b.vendor_name);
+          }}
+        >
+          {b.vendor_name}
+        </button>
+      ),
+      sortValue: (b) => b.vendor_name,
+    },
+    {
+      header: "Invoice date",
+      render: (b) => formatDate(b.invoice_date),
+      sortValue: (b) => b.invoice_date,
+    },
+    {
+      header: "Due date",
+      render: (b) => formatDate(b.due_date),
+      sortValue: (b) => b.due_date,
+    },
     {
       header: "Amount",
       align: "right",
       render: (b) => formatAmount(b.amount),
+      sortValue: (b) => Number(b.amount),
     },
     {
       header: "Days",
       align: "right",
       render: (b) => daysToDue(b.due_date, today),
+      sortValue: (b) => daysToDue(b.due_date, today),
     },
     {
       header: "Status",
