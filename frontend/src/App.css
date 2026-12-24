@@ -1817,3 +1817,11 @@ th.sortable:hover {
 .sort-arrow.on {
   color: var(--accent);
 }
+.outflow-col.selected .outflow-bar {
+  background: linear-gradient(180deg, #f59e0b, #e11d48);
+}
+
+.outflow-col.selected .outflow-day {
+  color: var(--text);
+  font-weight: 700;
+}

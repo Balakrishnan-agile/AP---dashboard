@@ -5,5 +5,5 @@ psycopg[binary]
 alembic 
 openpyxl
 python-multipart
-
+email-validator
 
