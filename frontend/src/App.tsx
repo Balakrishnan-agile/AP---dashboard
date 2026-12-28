@@ -8,6 +8,7 @@ import VendorSummary from "./pages/VendorSummary";
 import AuditLog from "./pages/AuditLog";
 import ExportCsv from "./pages/ExportCsv";
 import ImportExcel from "./pages/ImportExcel";
+import AdminConsole from "./pages/AdminConsole";
 import { ToastProvider } from "./components/Toast";
 import Tour from "./components/Tour";
 import { TOUR_STEPS } from "./tourSteps";
@@ -99,7 +100,19 @@ const MENU: { label: string; icon: ReactNode }[] = [
       </svg>
     ),
   },
+  {
+    label: "Admin Console",
+    icon: (
+      <svg {...ICON}>
+        <circle cx="12" cy="8" r="4" />
+        <path d="M4 21c.8-4 4-6 8-6s7.2 2 8 6" />
+      </svg>
+    ),
+  },
 ];
+
+// Pages only AP Executives may open
+const AP_ONLY = ["Import Excel", "Admin Console"];
 
 function todayLabel(): string {
   return new Date().toLocaleDateString("en-GB", {
@@ -129,6 +142,10 @@ function Layout() {
   const steps = TOUR_STEPS[page];
   const showTour = !!steps && !seenTours.includes(page);
 
+  // If the signed-in user is not an AP Executive while on an AP-only page, go back to the Dashboard
+  const isRestricted = AP_ONLY.includes(page) && user.role !== "AP Executive";
+  if (isRestricted) setPage("Dashboard");
+
   function finishTour() {
     const next = [...seenTours, page];
     setSeenTours(next);
@@ -147,6 +164,9 @@ function Layout() {
   }
 
   function renderPage(current: string) {
+    if (AP_ONLY.includes(current) && user.role !== "AP Executive") {
+      return <p className="error">Only AP Executives can open this page.</p>;
+    }
     if (current === "Dashboard") return <Dashboard />;
     if (current === "Bank Accounts") return <BankAccounts />;
     if (current === "Pending Bills") return <PendingBills onVendorClick={goToVendor} />;
@@ -155,11 +175,13 @@ function Layout() {
     if (current === "Audit Log") return <AuditLog />;
     if (current === "Export CSV") return <ExportCsv />;
     if (current === "Import Excel") return <ImportExcel />;
+    if (current === "Admin Console") return <AdminConsole />;
     return <p className="placeholder">This screen is built in a later step.</p>;
   }
 
+  // Only AP Executives see Import Excel and Admin Console
   const visibleMenu = MENU.filter(
-    (item) => item.label !== "Import Excel" || user.role === "AP Executive"
+    (item) => !AP_ONLY.includes(item.label) || user.role === "AP Executive"
   );
 
   return (

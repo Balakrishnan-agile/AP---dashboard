@@ -13,6 +13,7 @@ export interface CurrentUser {
 export const USERS: CurrentUser[] = [
   { email: "asha.real@yourcompany.com", name: "Asha Menon", role: "AP Executive" },
   { email: "ravi.real@yourcompany.com", name: "Ravi Kumar", role: "Financial Head" },
+  { email: "arun.real@yourcompany.com", name: "Arun Akash", role: "AP Executive" },
 ];
 
 interface AuthValue {

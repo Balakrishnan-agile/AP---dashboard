@@ -29,14 +29,32 @@ def fund_position(db: Session, today: date) -> dict:
     due_over_90 = [b for b in pending if days(b) > 90]
 
     def bucket(name, items):
-        return {"name": name, "count": len(items), "amount": _money(_sum(items))}
+        return {
+            "name": name,
+            "count": len(items),
+            "amount": _money(_sum(items)),
+            "bills": [
+                {"invoice_number": b.invoice_number, "vendor_name": b.vendor.name,
+                 "days": days(b), "amount": _money(b.amount)}
+                for b in items
+            ],
+        }
 
     ageing_bands = [("0 to 30 days", 0, 30), ("31 to 60 days", 31, 60),
                     ("61 to 90 days", 61, 90), ("Over 90 days", 91, 10**6)]
     ageing = []
     for name, lo, hi in ageing_bands:
         items = [b for b in pending if lo <= (today - b.invoice_date).days <= hi]
-        ageing.append(bucket(name, items))
+        ageing.append({
+            "name": name,
+            "count": len(items),
+            "amount": _money(_sum(items)),
+            "bills": [
+                {"invoice_number": b.invoice_number, "vendor_name": b.vendor.name,
+                 "days": (today - b.invoice_date).days, "amount": _money(b.amount)}
+                for b in items
+            ],
+        })
 
     outflow = []
     for i in range(14):

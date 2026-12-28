@@ -5,11 +5,20 @@ import Table, { type Column } from "../components/Table";
 import TiltCard from "../components/TiltCard";
 import { useCountUp } from "../components/useCountUp";
 import Donut from "../components/Donut";
+import SidePanel from "../components/SidePanel";
+
+interface PanelBill {
+  invoice_number: string;
+  vendor_name: string;
+  days: number;
+  amount: string;
+}
 
 interface Bucket {
   name: string;
   count: number;
   amount: string;
+  bills: PanelBill[];
 }
 
 interface OutflowDay {
@@ -81,6 +90,7 @@ export default function Dashboard() {
   const [data, setData] = useState<FundPosition | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
+  const [panel, setPanel] = useState<{ title: string; bills: PanelBill[] } | null>(null);
 
   useEffect(() => {
     api<FundPosition>("/dashboard/fund-position", user.email)
@@ -99,6 +109,16 @@ export default function Dashboard() {
   const dayVendors = selectedDay
     ? data.outflow_14_days.find((d) => d.date === selectedDay)?.bills ?? []
     : null;
+
+  function openOverdue() {
+    const overdue = data!.due_buckets.find((b) => b.name === "Overdue");
+    if (overdue) setPanel({ title: `Overdue (${overdue.count})`, bills: overdue.bills });
+  }
+
+  function openBucket(label: string) {
+    const b = data!.due_buckets.find((x) => x.name === label);
+    if (b && b.count > 0) setPanel({ title: `${b.name} (${b.count})`, bills: b.bills });
+  }
 
   const oldestColumns: Column<OldestBill>[] = [
     { header: "Invoice", render: (b) => b.invoice_number },
@@ -135,12 +155,14 @@ export default function Dashboard() {
             <CountUpValue value={net} format={lakh} />
           </div>
         </TiltCard>
-        <TiltCard className="kpi">
-          <div className="label">Overdue</div>
-          <div className="value neg">
-            <CountUpValue value={Number(data.overdue)} format={lakh} />
-          </div>
-        </TiltCard>
+        <div onClick={openOverdue} style={{ cursor: "pointer" }}>
+          <TiltCard className="kpi">
+            <div className="label">Overdue</div>
+            <div className="value neg">
+              <CountUpValue value={Number(data.overdue)} format={lakh} />
+            </div>
+          </TiltCard>
+        </div>
       </div>
 
       <div className="grid2 dash-row">
@@ -156,9 +178,14 @@ export default function Dashboard() {
                 value: Number(b.amount),
                 color: BUCKET_COLORS[i % BUCKET_COLORS.length],
               }))}
+              onSegmentClick={openBucket}
             />
             {data.due_buckets.map((b) => (
-              <div className="row" key={b.name}>
+              <div
+                className="row clickable-row"
+                key={b.name}
+                onClick={() => openBucket(b.name)}
+              >
                 <span>{b.name} <span className="ro">({b.count})</span></span>
                 <strong>{formatAmount(b.amount)}</strong>
               </div>
@@ -171,7 +198,11 @@ export default function Dashboard() {
             <TiltCard maxDegrees={3}>
               <h2>Ageing summary (invoice date)</h2>
               {data.ageing.map((b) => (
-                <div className="bar-row" key={b.name}>
+                <div
+                  className="bar-row clickable-row"
+                  key={b.name}
+                  onClick={() => setPanel({ title: `${b.name} (${b.count})`, bills: b.bills })}
+                >
                   <span className="bar-label">{b.name} <span className="ro">({b.count})</span></span>
                   <div className="bar-track">
                     <div className="bar-fill" style={{ width: `${(Number(b.amount) / maxAgeing) * 100}%` }} />
@@ -238,6 +269,31 @@ export default function Dashboard() {
           <Table columns={oldestColumns} rows={data.oldest_bills} rowKey={(b) => b.invoice_number}
             emptyText="No outstanding bills." />
         </>
+      )}
+
+      {panel && (
+        <SidePanel title={panel.title} onClose={() => setPanel(null)}>
+          <table className="panel-table">
+            <thead>
+              <tr>
+                <th>Invoice</th>
+                <th>Vendor</th>
+                <th>Days</th>
+                <th className="right">Amount</th>
+              </tr>
+            </thead>
+            <tbody>
+              {panel.bills.map((b) => (
+                <tr key={b.invoice_number}>
+                  <td>{b.invoice_number}</td>
+                  <td>{b.vendor_name}</td>
+                  <td>{b.days}</td>
+                  <td className="right">{formatAmount(b.amount)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </SidePanel>
       )}
     </>
   );
