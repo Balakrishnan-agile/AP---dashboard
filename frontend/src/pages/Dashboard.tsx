@@ -96,6 +96,7 @@ export default function Dashboard() {
     api<FundPosition>("/dashboard/fund-position", user.email)
       .then(setData)
       .catch((e: Error) => setError(e.message));
+
   }, [user.email]);
 
   if (error) return <p className="error">{error}</p>;
@@ -250,7 +251,7 @@ export default function Dashboard() {
                 ))}
               </div>
             </TiltCard>
-          </div>
+          </div> 
         </div>
       </div>
 

@@ -58,6 +58,12 @@ export default function ImportExcel() {
     setCompact(false);
   }
 
+  function cancelFile() {
+    setFile(null);
+    reset();
+    if (fileInput.current) fileInput.current.value = "";
+  }
+
   async function send(path: string): Promise<Response> {
     if (!file) throw new Error("Choose an Excel file first.");
     const form = new FormData();
@@ -109,6 +115,7 @@ export default function ImportExcel() {
       setPreview(null);
       setFile(null);
       setCompact(false);
+      if (fileInput.current) fileInput.current.value = "";
       toast.show(`Import complete: ${data.summary.added} added, ${data.summary.updated} updated`);
     } catch (e) {
       const message = (e as Error).message;
@@ -152,7 +159,7 @@ export default function ImportExcel() {
             onChange={(e) => { setFile(e.target.files?.[0] ?? null); reset(); }}
           />
           <button className="file-btn" onClick={() => fileInput.current?.click()}>
-            Choose File
+            {file ? "Change File" : "Choose File"}
           </button>
           <span className="file-name">{file ? file.name : "No file chosen"}</span>
           <button className="secondary" onClick={runPreview} disabled={!file || busy}>
@@ -187,6 +194,9 @@ export default function ImportExcel() {
               New {preview.counts.new} · Update {preview.counts.update} · Unchanged {preview.counts.unchanged} · Rejected {preview.counts.rejected}
             </span>
             <span style={{ flex: 1 }} />
+            <button className="secondary cancel-btn" onClick={cancelFile} disabled={busy}>
+              Cancel
+            </button>
             <button className="primary" onClick={runConfirm} disabled={!canConfirm}>
               Confirm import
             </button>

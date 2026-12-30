@@ -131,6 +131,7 @@ function Layout() {
   const { user, setUserEmail } = useAuth();
   const [page, setPage] = useState("Dashboard");
   const [openVendor, setOpenVendor] = useState<string | null>(null);
+  const [tourOpen, setTourOpen] = useState(false);
 
   const [seenTours, setSeenTours] = useState<string[]>(() => {
     try {
@@ -147,15 +148,11 @@ function Layout() {
   if (isRestricted) setPage("Dashboard");
 
   function finishTour() {
-    const next = [...seenTours, page];
-    setSeenTours(next);
-    localStorage.setItem("seen-tours", JSON.stringify(next));
-  }
-
-  function replayTour(name: string) {
-    const next = seenTours.filter((p) => p !== name);
-    setSeenTours(next);
-    localStorage.setItem("seen-tours", JSON.stringify(next));
+    if (!seenTours.includes(page)) {
+      const next = [...seenTours, page];
+      setSeenTours(next);
+      localStorage.setItem("seen-tours", JSON.stringify(next));
+    }
   }
 
   function goToVendor(name: string) {
@@ -222,7 +219,7 @@ function Layout() {
             <button
               className="help-btn"
               title="Show the tour for this page"
-              onClick={() => replayTour(page)}
+              onClick={() => setTourOpen(true)}
             >
               ?
             </button>
@@ -256,7 +253,16 @@ function Layout() {
         </main>
       </div>
 
-      {showTour && <Tour key={page} steps={steps} onDone={finishTour} />}
+      {steps && (tourOpen || showTour) && (
+        <Tour
+          key={`${page}-${tourOpen}`}
+          steps={steps}
+          onDone={() => {
+            setTourOpen(false);
+            finishTour();
+          }}
+        />
+      )}
     </div>
   );
 }
